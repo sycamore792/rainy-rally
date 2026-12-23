@@ -1,0 +1,5 @@
+# Only needed for local development and the GitHub page
+docs
+tools
+serve.mjs
+README.md

@@ -1,0 +1,157 @@
+:root {
+  color-scheme: dark;
+  --ink: #f3f4f2;
+  --dim: #b4bab8;
+  --red: #d2271d;
+  --line: rgba(243, 244, 242, .26);
+  --glass: rgba(9, 12, 13, .72);
+  --han: "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --num: "DIN Alternate", "Bahnschrift", "Barlow Condensed", "Helvetica Neue", Arial, sans-serif;
+}
+html[lang=en] { --han: "Helvetica Neue", "Segoe UI", Roboto, Arial, "PingFang SC", sans-serif; }
+#boot [lang=en], html[lang=en] #boot [lang=zh-CN] { display: none; }
+html[lang=en] #boot [lang=en] { display: inline; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; margin: 0; }
+body { background: #0a0d0e; color: var(--ink); font: 16px/1.5 var(--han); overflow: hidden; -webkit-user-select: none; user-select: none; touch-action: none; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#fade { position: fixed; inset: 0; background: #050607; opacity: 1; pointer-events: none; transition: opacity .45s; }
+html:not([data-screen=boot]) #fade { opacity: 0; }
+html[data-fade] #fade { opacity: 1; transition-duration: .22s; }
+
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(44px, 7.2vw, 92px); line-height: 1; font-weight: 800; letter-spacing: -.02em; }
+h2 { font-size: clamp(28px, 3.6vw, 42px); line-height: 1.1; font-weight: 800; }
+html[lang=en] h1 { font-size: clamp(36px, 4.6vw, 70px); letter-spacing: -.035em; }
+html[lang=en] h2 { letter-spacing: -.02em; }
+button { font: 600 17px/1 var(--han); color: var(--ink); background: rgba(243, 244, 242, .12); border: 0; border-radius: 4px; padding: 0 22px; height: 50px; cursor: pointer; }
+button:hover { background: rgba(243, 244, 242, .22); }
+button.main { background: var(--red); font-size: 20px; padding: 0 38px; height: 58px; }
+button.main:hover { background: #e63a2f; }
+button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.bar { height: 3px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 100%; background: var(--ink); transform: scaleX(0); transform-origin: 0 50%; }
+
+section { position: fixed; display: none; }
+html[data-screen=boot] #boot { display: grid; gap: 14px; align-content: end; inset: 0; padding: 6vmin; }
+#boot p { color: var(--dim); }
+#boot .bar { width: min(420px, 100%); }
+#boot .bar i { transition: transform .3s; }
+
+html[data-screen=menu] #menu { display: grid; gap: 14px; right: 0; bottom: 0; width: min(640px, 100%); padding: 5vmin; justify-items: end; text-align: right; }
+html[lang=en][data-screen=menu] #menu { width: min(780px, 100%); }
+html[data-screen=menu]::before { content: ""; position: fixed; inset: 40% 0 0 0; z-index: 0; background: linear-gradient(to top, rgba(5, 7, 8, .82), rgba(5, 7, 8, 0)); pointer-events: none; }
+#menu { z-index: 1; }
+#menu > p { text-shadow: 0 0 3px rgba(0, 0, 0, .9), 0 1px 8px rgba(0, 0, 0, .8); }
+#menuInfo { font-size: 17px; }
+#keys { color: var(--dim); font-size: 14px; text-wrap: balance; }
+#menu .row { justify-content: end; margin-block: 6px; }
+
+html:is([data-screen=pause], [data-screen=result], [data-screen=set]) #panel { display: grid; gap: 18px; align-content: safe center; right: 0; top: 0; bottom: 0; width: min(520px, 100%); padding: 5vmin; background: var(--glass); overflow-y: auto; touch-action: pan-y; z-index: 2; }
+#panelBody:empty, #settings:empty { display: none; }
+#panelBody .big { font: 700 clamp(56px, 8vw, 84px)/1 var(--num); font-variant-numeric: tabular-nums; }
+#panelBody table { width: 100%; border-collapse: collapse; margin-top: 14px; font-variant-numeric: tabular-nums; }
+#panelBody td, #panelBody th { text-align: right; padding: 7px 0; border-bottom: 1px solid var(--line); font-weight: 400; }
+#panelBody :is(td, th):first-child { text-align: left; }
+#panelBody th { color: var(--dim); font-size: 14px; }
+.good { color: #8be08f; }
+.bad { color: #ffb3a8; }
+#settings { display: grid; gap: 12px; }
+#settings fieldset { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; }
+#settings legend { display: contents; }
+#settings legend span { color: var(--dim); }
+.seg { display: flex; background: rgba(243, 244, 242, .1); border-radius: 4px; overflow: hidden; }
+.seg label { flex: 1; text-align: center; cursor: pointer; position: relative; }
+.seg input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.seg span { display: grid; place-items: center; height: 100%; min-height: 44px; padding: 4px 6px; line-height: 1.15; font-size: 15px; }
+.seg input:checked + span { background: var(--ink); color: #101416; font-weight: 600; }
+.seg input:focus-visible + span { box-shadow: inset 0 0 0 3px var(--red); }
+input[type=range] { width: 100%; height: 44px; accent-color: var(--ink); }
+
+#hud { --side: clamp(146px, 17vw, 230px); position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s; text-shadow: 0 1px 3px rgba(0, 0, 0, .75); }
+html[data-screen=run] #hud { opacity: 1; }
+html[data-nohud] #hud > :not(#count):not(#hint) { visibility: hidden; }
+#where { position: absolute; left: 2.6vmin; top: 2.2vmin; width: var(--side); font-size: 14px; white-space: nowrap; }
+#where b { display: block; font-weight: 600; margin-bottom: 6px; }
+#clock { position: absolute; right: 2.6vmin; top: 1.6vmin; text-align: right; font-family: var(--num); font-variant-numeric: tabular-nums; }
+#time { display: block; font-size: clamp(26px, 3.4vw, 44px); line-height: 1; }
+#delta { display: inline-block; margin-top: 6px; padding: 3px 9px; font-size: 20px; font-weight: 700; line-height: 1.15; border-radius: 3px; text-shadow: none; opacity: 0; transition: opacity .25s; }
+#delta.on { opacity: 1; }
+#delta.up { background: #1f7a35; }
+#delta.down { background: var(--red); }
+
+/* 路书夹在赛段名与计时之间；窗口窄或文字长时，放不下的卡片折到第二行，正好被裁掉 */
+#notes { position: absolute; top: 1.4vmin; left: calc(2.6vmin + var(--side) + 8px); right: calc(2.6vmin + var(--side) + 8px); height: 62px; overflow: hidden; display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; align-items: flex-start; gap: 6px; }
+.note { display: flex; align-items: center; gap: 8px; background: rgba(8, 11, 12, .66); border-radius: 4px; padding: 6px 12px 6px 8px; opacity: .72; font-size: 15px; line-height: 1.15; white-space: nowrap; }
+.note svg { width: 30px; height: 30px; flex: none; }
+.note small { display: block; font: 600 14px/1.2 var(--num); color: var(--dim); font-variant-numeric: tabular-nums; }
+.note:first-child { opacity: 1; font-size: 21px; font-weight: 700; padding: 8px 16px 8px 10px; }
+.note:first-child svg { width: 46px; height: 46px; }
+.note:first-child small { font-size: 17px; color: var(--ink); }
+.note.hard { background: rgba(190, 32, 24, .82); }
+
+#speedo { position: absolute; right: 2.6vmin; bottom: 2.4vmin; display: grid; grid-template-columns: auto auto auto auto; gap: 0 12px; align-items: end; font-family: var(--num); font-variant-numeric: tabular-nums; }
+#kmh { font-size: clamp(44px, 6vw, 76px); line-height: .84; min-width: 2.1ch; text-align: right; }
+#speedo small { font-size: 15px; color: var(--dim); }
+#gear { font-size: clamp(30px, 3.6vw, 46px); line-height: .9; width: 1.5ch; text-align: center; }
+#speedo .bar { grid-column: 1 / -1; margin-top: 10px; height: 5px; }
+#rev.hot { background: var(--red); }
+#pedals { display: flex; gap: 4px; height: clamp(34px, 4.6vw, 58px); }
+#pedals i { width: 7px; height: 100%; background: var(--ink); transform: scaleY(0); transform-origin: 50% 100%; box-shadow: 0 0 0 1px rgba(0, 0, 0, .2); }
+#pb { background: var(--red) !important; }
+
+#count { position: absolute; inset: 0; display: grid; place-items: center; font: 700 clamp(120px, 26vmin, 260px)/1 var(--num); }
+#hint { position: absolute; left: 50%; bottom: 7vmin; transform: translateX(-50%); background: rgba(8, 11, 12, .74); padding: 10px 18px; border-radius: 4px; opacity: 0; transition: opacity .3s; text-align: center; width: max-content; max-width: max(50vw, 100vw - 460px); }
+#hint.on { opacity: 1; }
+
+#touch, #tPause { display: none; }
+@media (pointer: coarse) {
+  #keys { display: none; }
+  html[data-screen=run] #touch { display: block; }
+  html[data-screen=run] #tPause { display: block; position: fixed; left: 2.6vmin; top: 64px; height: 44px; padding: 0 14px; font-size: 14px; background: rgba(14, 17, 18, .5); }
+  #touch > * { position: fixed; background: rgba(20, 24, 25, .38); box-shadow: inset 0 0 0 1px rgba(243, 244, 242, .2); border-radius: 6px; color: var(--ink); padding: 0; font-size: 15px; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); }
+  #tSteer { left: 16px; bottom: 20px; width: min(40vw, 260px); height: 92px; }
+  #tSteer i { position: absolute; left: 50%; top: 8px; bottom: 8px; width: 46px; margin-left: -23px; background: rgba(243, 244, 242, .5); border-radius: 4px; }
+  #tGas { right: 16px; bottom: 20px; width: 92px; height: 128px; }
+  #tBrake { right: 118px; bottom: 20px; width: 92px; height: 92px; }
+  #tHand { right: 118px; bottom: 122px; width: 92px; height: 52px; }
+  #speedo { bottom: auto; top: calc(60px + 4.4vmin); }
+  #hint { bottom: auto; top: 37%; max-width: 92vw; }
+}
+
+/* 横屏手机：顶栏收紧一些 */
+@media (max-height: 480px) {
+  #hud { --side: 124px; }
+  #where { font-size: 12px; }
+  .note { font-size: 14px; }
+  .note svg { width: 26px; height: 26px; }
+  .note:first-child { font-size: 19px; }
+  .note:first-child svg { width: 38px; height: 38px; }
+}
+/* 竖屏手机与窄窗口：路书放到第二行，两张上下排开 */
+@media (max-width: 760px) and (orientation: portrait) {
+  html[data-screen=menu] #menu { justify-items: start; text-align: left; }
+  #menu .row { justify-content: start; }
+  #hud { --side: 45vw; }
+  #where { font-size: 13px; }
+  #notes { top: 74px; left: 2.6vmin; right: 2.6vmin; height: auto; flex-flow: column; }
+  .note:nth-child(n + 3) { display: none; }
+  .note:first-child { font-size: 19px; }
+  .note:first-child svg { width: 38px; height: 38px; }
+  #hint { bottom: 130px; max-width: 92vw; }
+}
+@media (pointer: coarse) and (max-width: 760px) and (orientation: portrait) {
+  html[data-screen=run] #tPause { top: 74px; }
+  #notes { left: 96px; }
+  #speedo { top: 194px; }
+  #hint { bottom: auto; top: max(46%, 262px); }
+  #tSteer { width: calc(100vw - 240px); }
+}
+@media (max-width: 400px) {
+  #settings fieldset { grid-template-columns: 82px minmax(0, 1fr); }
+  .seg span { padding-inline: 2px; font-size: 14px; letter-spacing: -.02em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #fade, #hud, #hint, #delta { transition: none; }
+}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-screen="boot">
+<head>
+<meta charset="utf-8">
+<title>疾雨拉力赛</title>
+<meta name="claude:search" content="疾雨拉力赛是一款在浏览器里玩的雨天林道拉力赛车游戏。玩家坐在赛车里，按领航员的路书跑完 5 公里的湿滑柏油与砂石赛段，争取最快成绩。画面是写实的车载摄像机视角：雨滴、雨刮、车手双手和方向盘都会随驾驶变化。界面和领航员语音支持中文与英文。英文名 Driving Rain Rally，也可以叫雨天拉力、rally onboard racing game。">
+<meta name="description" content="A realistic rally drive through a rain-soaked forest, in your browser. 雨天林道拉力赛，在浏览器里就能玩。">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d2271d'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23f3f4f2' stroke-width='3.2'/%3E%3Cpath d='M7.5 16h17M16 16v8.5' stroke='%23f3f4f2' stroke-width='2.6'/%3E%3Cpath d='M13.4 7.4a9 9 0 0 1 5.2 0' fill='none' stroke='%23ffc52e' stroke-width='3.6'/%3E%3C/svg%3E">
+<script>
+{ // 界面语言：存档优先，其次浏览器语言；早先没有语言选项的存档保持中文
+  let l = '';
+  try {
+    const s = JSON.parse(localStorage.getItem(new URLSearchParams(location.search).has('dev') ? 'rainy-rally-dev' : 'rainy-rally-v1'));
+    if (s && s.set) l = s.set.lang || 'zh';
+  } catch {}
+  if (!l) l = (navigator.languages || [navigator.language]).some((x) => /^zh/i.test(x)) ? 'zh' : 'en';
+  document.documentElement.lang = l === 'en' ? 'en' : 'zh-CN';
+}
+</script>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="view" data-tl="view" aria-label="车载摄像机画面"></canvas>
+<div id="fade"></div>
+
+<section id="boot">
+  <h1><span lang="zh-CN">疾雨拉力赛</span><span lang="en">Driving Rain Rally</span></h1>
+  <p id="bootText"><span lang="zh-CN">正在载入</span><span lang="en">Loading</span></p>
+  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-labelledby="bootText"><i id="bootBar"></i></div>
+</section>
+
+<section id="menu">
+  <h1 data-t="title">疾雨拉力赛</h1>
+  <p id="menuInfo"></p>
+  <div class="row">
+    <button id="go" class="main" type="button" data-t="go">发车</button>
+    <button id="openSet" type="button" data-t="settings">设置</button>
+    <button id="full" type="button" data-t="full">全屏</button>
+    <button id="lang" type="button" data-t="other" lang="en">English</button>
+  </div>
+  <p id="keys" data-t="keys"></p>
+</section>
+
+<section id="panel" aria-live="polite">
+  <h2 id="panelTitle"></h2>
+  <div id="panelBody"></div>
+  <div id="settings"></div>
+  <div class="row" id="panelRow"></div>
+</section>
+
+<div id="hud">
+  <div id="where"><b id="stageName"></b><div class="bar"><i id="prog"></i></div></div>
+  <div id="notes"></div>
+  <div id="clock"><b id="time">0:00.00</b><span id="delta"></span></div>
+  <div id="speedo"><div id="pedals"><i id="pb"></i><i id="pt"></i></div><b id="kmh">0</b><small>km/h</small><b id="gear">1</b><div class="bar"><i id="rev"></i></div></div>
+  <div id="count"></div>
+  <div id="hint"></div>
+</div>
+
+<div id="touch">
+  <div id="tSteer"><i></i></div>
+  <button id="tHand" type="button" data-t="hand">手刹</button>
+  <button id="tBrake" type="button" data-t="brake">刹车</button>
+  <button id="tGas" type="button" data-t="gas">油门</button>
+</div>
+<button id="tPause" type="button" data-t="pause">暂停</button>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

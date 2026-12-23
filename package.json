@@ -1,0 +1,14 @@
+{
+  "name": "rainy-rally",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Driving Rain Rally: a realistic rally drive through a rainy forest, in the browser with three.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node serve.mjs",
+    "test": "node tools/check.mjs"
+  }
+}
