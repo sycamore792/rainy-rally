@@ -86,4 +86,6 @@ Add `?dev=1` to the address for test mode, which exposes `window.game`, stops th
 | `src/main.js` `src/ui.js` `src/input.js` | Main loop and race flow, interface, input |
 | `src/i18n.js` | English and Chinese text |
 
-three.js is included under the MIT license. See `vendor/LICENSE-three.txt`.
+## License
+
+[MIT](LICENSE). three.js is also under the MIT license; see [`vendor/LICENSE-three.txt`](vendor/LICENSE-three.txt).

@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Driving Rain Rally: a realistic rally drive through a rainy forest, in the browser with three.js",
+  "license": "MIT",
   "engines": {
     "node": ">=18"
   },
