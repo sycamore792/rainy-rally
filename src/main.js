@@ -432,7 +432,8 @@ class Game {
     const { car, state } = this;
     const run = state !== 'pause';
     if (run) this.simulate(dt);
-    this.present(run ? dt : 0, dt);
+    else if (!document.hidden) this.input.poll(true);
+    this.present(run && this.state !== 'pause' ? dt : 0, dt);
     if (car.events.length) car.events.length = 0;
   }
 
@@ -441,6 +442,7 @@ class Game {
     let c;
     if (state === 'run' || state === 'count') {
       c = input.update(dt, Math.abs(car.speed));
+      if (this.state === 'pause') return; // 手柄刚按下暂停，不能再推进倒计时或物理
       // 自动挡：停稳后继续踩刹车即倒车
       if (car.assist.auto) {
         const v = car.speed;
