@@ -102,6 +102,25 @@ setLang('zh');
   ok('第一人称转头', right < -0.5 && right > -0.8 && far > -1.96 && far < -1.6 && down < -0.6 && down > -0.75 && Math.abs(still - far) < 0.05 && Math.abs(L.yaw - 0.1) < 0.02 && Math.abs(L.pitch) < 0.01, `右拖 300 像素看右 ${Math.round(-right * 57.3)} 度，极限 ${Math.round(-far * 57.3)} 度，松手后回正`);
 }
 
+{
+  // 只取两个类，不启动游戏。暂停后长按不能继续，松开再按才回到倒计时
+  const pad = { connected: true, axes: [0, 0], buttons: [] };
+  const read = (file) => readFileSync(new URL(`../src/${file}.js`, import.meta.url), 'utf8').match(/class (?:Input|Game) \{[\s\S]*?\n\}/)[0];
+  const { Input, Game } = vm.runInNewContext(`${read('input')}\n${read('main')}\n({ Input, Game })`, {
+    addEventListener() {}, navigator: { getGamepads: () => [pad] }, document: { hidden: false },
+  });
+  const g = Object.assign(Object.create(Game.prototype), { state: 'count', car: { events: [] }, ui: { panel() {}, screen() {} }, sound: { hush() {} }, present() {} });
+  g.input = new Input((a) => g.action(a));
+  pad.buttons[9] = { value: 1 };
+  g.input.poll();
+  const tick = (value) => {
+    pad.buttons[9].value = value;
+    g.tick(1 / 60);
+    return g.state;
+  };
+  ok('手柄暂停后松开再按继续', tick(1) === 'pause' && tick(0) === 'pause' && tick(1) === 'count');
+}
+
 ok('布料褶皱数据完整', [SLEEVE, GAUNTLET, SHEET].every((m) => atob(m.d).length === m.w * m.h * 2 && m.lo < m.hi && m.hi < 0.09));
 
 {

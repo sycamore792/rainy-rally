@@ -36,25 +36,28 @@ export class Input {
     addEventListener('blur', () => (this.k = {}));
   }
 
-  poll() {
+  poll(paused = false) {
     const p = navigator.getGamepads ? [...navigator.getGamepads()].find((g) => g && g.connected && g.axes.length >= 2) : null;
     if (!p) {
-      this.view[0] = this.view[1] = 0;
+      if (!paused) this.view[0] = this.view[1] = 0;
       return null;
     }
+    const b = (i) => p.buttons[i]?.value || 0;
+    // 暂停期间及切换当帧只响应暂停键，其他按键也要记下状态，避免继续时误触
+    const pauseOnly = paused || (b(9) > 0.5 && !this.padBtn[9]);
+    const map = { 3: 'camera', 8: 'reset', 9: 'pause', 1: 'gearUp', 2: 'gearDown', 5: 'gearUp', 4: 'gearDown', 0: 'confirm' };
+    for (const i in map) {
+      const on = b(i) > 0.5;
+      if (on && !this.padBtn[i] && (!pauseOnly || map[i] === 'pause')) this.onAction(map[i], null);
+      this.padBtn[i] = on;
+    }
+    if (pauseOnly) return null;
     const vx = p.axes[2] || 0;
     const vy = p.axes[3] || 0;
     const l = Math.hypot(vx, vy);
     const g = l < 0.16 ? 0 : Math.min(1, (l - 0.16) / 0.8) / l;
     this.view[0] = vx * g;
     this.view[1] = vy * g;
-    const b = (i) => p.buttons[i]?.value || 0;
-    const map = { 3: 'camera', 8: 'reset', 9: 'pause', 1: 'gearUp', 2: 'gearDown', 5: 'gearUp', 4: 'gearDown', 0: 'confirm' };
-    for (const i in map) {
-      const on = b(i) > 0.5;
-      if (on && !this.padBtn[i]) this.onAction(map[i], null);
-      this.padBtn[i] = on;
-    }
     let s = p.axes[0] || 0;
     s = Math.abs(s) < 0.06 ? 0 : (s - Math.sign(s) * 0.06) / 0.94;
     if (Math.abs(s) > 0.1 || b(7) > 0.1 || b(6) > 0.1) this.source = 'pad';
